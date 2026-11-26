@@ -52,7 +52,7 @@ def coco_split(template, groups, rows, split):
     return document
 
 
-def plot_splits(splits, lower, upper, output, bins=40):
+def plot_splits(splits, lower, upper, output, bins=40, metric_label='Maximum signed shift'):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -69,7 +69,7 @@ def plot_splits(splits, lower, upper, output, bins=40):
                                 (high, 'darkorange', f'Right test: {len(upper)} images, S >= {high:.3f}%')):
         ax.axvline(value, color=color, linestyle='--', linewidth=1.7, label=label)
     ax.axvline(0, color='black', linewidth=.9, alpha=.5)
-    ax.set(title='Maximum signed shift per image: test contains both 5% tails',
+    ax.set(title=f'{metric_label} per image: test contains both 5% tails',
            xlabel='max_shift (%)  [+ anterior, - posterior]', ylabel='Image count (log scale)')
     ax.set_ylim(bottom=.8)
     ax.grid(axis='y', which='both', alpha=.25)
@@ -87,7 +87,7 @@ def plot_splits(splits, lower, upper, output, bins=40):
     ax.set_ylim(bottom=.8)
     ax.axvline(low, color='purple', linestyle='--', alpha=.6)
     ax.axvline(high, color='darkorange', linestyle='--', alpha=.6)
-    ax.set(title='Maximum signed shift by split (common bins)',
+    ax.set(title=f'{metric_label} by split (common bins)',
            xlabel='max_shift (%)  [+ anterior, - posterior]', ylabel='Image count (log scale)')
     ax.grid(axis='y', which='both', alpha=.25)
     ax.set_axisbelow(True)
