@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify all train cuts, preservation of plate lengths and nonselected shifts."""
 import csv
+import argparse
 import json
 from unittest.mock import patch
 import numpy as np
@@ -14,10 +15,14 @@ def load(path):
 
 
 def main():
-    HERE = sim.DEFAULT_OUTPUT
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output-dir', type=sim.Path, default=sim.DEFAULT_OUTPUT)
+    args = parser.parse_args()
+    HERE = args.output_dir.resolve()
+    new_stats = json.loads((HERE/'statistics.json').read_text())
+    sim.CACHE = sim.Path(new_stats.get('cache_dir', sim.CACHE))
     fixed = load(HERE/'simulation.npz')
     train = load(sim.CACHE/'train_baseline.npz')
-    new_stats = json.loads((HERE/'statistics.json').read_text())
     # Every possible cut is checked, independently of its chance of appearing in MC.
     transform = sim.VertebraeShiftV2(**new_stats['params'])
     exhaustive = []

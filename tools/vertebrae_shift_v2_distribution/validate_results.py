@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate saved artifacts and replay the first 10,000 Monte Carlo trials."""
 import hashlib
+import argparse
 import io
 import json
 import csv
@@ -15,8 +16,12 @@ import simulate
 
 
 def main():
-    folder = simulate.DEFAULT_OUTPUT
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output-dir', type=Path, default=simulate.DEFAULT_OUTPUT)
+    args = parser.parse_args()
+    folder = args.output_dir.resolve()
     stats = json.loads((folder / 'statistics.json').read_text())
+    simulate.CACHE = Path(stats.get('cache_dir', simulate.CACHE))
     # Materialize once: NPZ indexing otherwise decompresses an array on every access.
     with np.load(folder / 'simulation.npz') as archive:
         data = {key: archive[key] for key in archive.files}
@@ -26,8 +31,14 @@ def main():
     assert data['before'].shape == data['after'].shape == (n, 5)
     assert np.isfinite(data['before']).all() and np.isfinite(data['after']).all()
     np.testing.assert_array_equal(data['before'], train['shifts'][data['image_index']])
-    np.testing.assert_array_equal(data['before_max_shift'], data['before'].max(axis=1))
-    np.testing.assert_array_equal(data['after_max_shift'], data['after'].max(axis=1))
+    mode = stats.get('max_shift_mode', 'algebraic')
+    for phase in ('before', 'after'):
+        values = data[phase]
+        if mode == 'signed-max-abs':
+            expected = values[np.arange(n), np.abs(values).argmax(axis=1)]
+        else:
+            expected = values.max(axis=1)
+        np.testing.assert_array_equal(data[phase + '_max_shift'], expected)
     for source, expected in stats['sha256'].items():
         assert hashlib.sha256((simulate.ROOT / source).read_bytes()).hexdigest() == expected, source
     source = Path(stats['input_audit']['sources'][0]['path'])
@@ -56,6 +67,11 @@ def main():
         np.testing.assert_array_equal(simulate.measure(shifted, [True] * 5), data['after'][trial])
     # Replay rare observed outcomes through the ORIGINAL coordinate path as well.
     applied = data['status'] == simulate.STATUSES.index('applied')
+    np.testing.assert_array_equal(data['before'][~applied], data['after'][~applied])
+    for sign, key in ((-1, 'negative_shift_ratio_range'), (1, 'positive_shift_ratio_range')):
+        drawn = data['sampled_ratio'][data['sign'] == sign]
+        low, high = stats['params'][key]
+        assert np.all((drawn >= low) & (drawn <= high))
     unselected = applied[:, None] & (np.arange(5)[None] != data['selected_gap'][:, None])
     changed = ((np.abs(data['after'] - data['before']) > 1e-6) & unselected).any(axis=1)
     rare = np.flatnonzero(data['boundary_limited'] | changed |
@@ -111,8 +127,15 @@ def main():
 
 def write_report(folder, stats, validation):
     t = stats['telemetry']
+    before = stats['distributions']['before']['max_shift']
+    after = stats['distributions']['after']['max_shift']
     lines = [
         '# Распределение межпозвонковых смещений после VertebraeShiftV2',
+        '',
+        f'На train из {stats["train_images"]} снимков V2 применена в '
+        f'{100*t["applied"]["frequency"]:.4f}% опытов. '
+        f'Диапазон max_shift до аугментации: от {before["minimum"]:.6f} до {before["maximum"]:.6f}; '
+        f'после: от {after["minimum"]:.6f} до {after["maximum"]:.6f}.',
         '',
         '## Методика',
         '',
@@ -120,7 +143,7 @@ def write_report(folder, stats, validation):
         'Равновероятная выборка снимков с возвращением. Каждый опыт начинается с исходной разметки.',
         'Использована только V2, без grid distortion, crop, affine и других аугментаций.',
         '',
-        f'Конфиг: [{Path(stats["config"]).name}](../../../{Path(stats["config"]).relative_to(simulate.ROOT)}).',
+        f'Конфиг: [{Path(stats["config"]).name}](../../../{Path(stats["config"]).resolve().relative_to(simulate.ROOT)}).',
         '',
         'Параметры V2:',
         '',
@@ -130,11 +153,18 @@ def write_report(folder, stats, validation):
         '',
         'Метрика из [tools/analyze_vertebrae_shifts.py](../../../tools/analyze_vertebrae_shifts.py): '
         '`S = dot(B-P, u) / |B-A|`, где `u = (B-A) / |B-A|`.',
-        'Положительный знак — переднее смещение. `max_shift` — алгебраический максимум пяти S.',
+        'Положительный знак — переднее смещение. ' + (
+            '`max_shift = S[argmax(abs(S))]` — максимум по модулю с сохранением знака; '
+            'при равных модулях выбирается первый уровень.'
+            if stats.get('max_shift_mode') == 'signed-max-abs' else
+            '`max_shift` — алгебраический максимум пяти S.'),
+        'Диапазоны V2 задают величину добавляемого переноса относительно длины разреза, '
+        'а не границы итогового S. Направление выбирается равновероятно.',
         'Координаты `float32` и видимость `min(1, v)` соответствуют парсеру MMPose CocoDataset.',
         'Метрика допускает только исходные точки с COCO `v=2`; в train все пять измерений валидны.',
         'Для графиков «до» используются те же выбранные снимки, что и «после».',
-        'Отдельно сохранена полная исходная выборка из 1600 снимков без Монте-Карло весов.',
+        f'Отдельно сохранена полная исходная выборка из {stats["train_images"]} снимков без Монте-Карло весов.',
+        f'Аннотации train: `{stats["input_audit"]["sources"][0]["path"]}`.',
         '',
         '## Применение, пропуски и ограничения границами',
         '',
@@ -208,7 +238,7 @@ def write_report(folder, stats, validation):
         f'- {validation["rare_cases_verified_against_original"]} наблюдаемых редких случаев '
         '(границы / невыбранные уровни) сверены с оригинальной V2.',
         f'- Размеры {validation["image_header_sizes_verified"]} снимков сверены по заголовкам файлов без декодирования пикселей.',
-        f'- {validation["existing_unit_tests_passed"]} существующих теста прошли.',
+        f'- Существующие тесты: {validation["existing_unit_tests_passed"]}, все прошли.',
         '- Проверены хеши исходников, нормировка гистограмм, монотонность и конечное значение ECDF.',
         '',
         '## Файлы',
@@ -221,6 +251,7 @@ def write_report(folder, stats, validation):
         '  используется логарифмическая шкала плотности. PDF не создаются.',
         '- [statistics.json](statistics.json) / [statistics.csv](statistics.csv) — статистики, квантили, частоты и параметры.',
         '- [geometry_statistics.json](geometry_statistics.json) — проверки анатомических масок и сохранения геометрии.',
+        '- [validation.json](validation.json) — результаты воспроизведения опытов, проверки графиков и тестов.',
         '- [simulation.npz](simulation.npz) — результаты каждого опыта: исходные и результирующие S пяти уровней,',
         '  max_shift, image_id, status, selected_gap, sign, sampled_ratio, boundary_fraction, boundary_limited, delta_xy.',
         '  selected_gap: 0..4 по порядку уровней, −1 до выбора; коды status приведены в statistics.json.',
@@ -231,9 +262,14 @@ def write_report(folder, stats, validation):
         'Из корня проекта:',
         '',
         '```bash',
-        '/home/PavYtr/miniconda3/envs/mmpose/bin/python tools/vertebrae_shift_v2_distribution/simulate.py',
-        '/home/PavYtr/miniconda3/envs/mmpose/bin/python tools/vertebrae_shift_v2_distribution/verify_geometry.py',
-        '/home/PavYtr/miniconda3/envs/mmpose/bin/python tools/vertebrae_shift_v2_distribution/validate_results.py',
+        '/home/PavYtr/miniconda3/envs/mmpose/bin/python tools/vertebrae_shift_v2_distribution/simulate.py '
+        f'--config {stats["config"]} --experiments {stats["experiments"]} --seed {stats["seed"]} '
+        f'--bins {stats.get("bins", 100)} --output-dir {folder} '
+        f'--cache-dir {simulate.CACHE} --max-shift-mode {stats.get("max_shift_mode", "algebraic")}',
+        '/home/PavYtr/miniconda3/envs/mmpose/bin/python tools/vertebrae_shift_v2_distribution/verify_geometry.py '
+        f'--output-dir {folder}',
+        '/home/PavYtr/miniconda3/envs/mmpose/bin/python tools/vertebrae_shift_v2_distribution/validate_results.py '
+        f'--output-dir {folder}',
         '```',
         '',
         'Train/test-разбиение, исходные аннотации и реализация аугментации не изменялись.',
@@ -249,8 +285,8 @@ def write_report(folder, stats, validation):
             'ниже — неподвижны. Геометрическая полуплоскость должна совпадать с этой маской '
             'на всех размеченных точках (`visibility > 0`). Иначе V2 пропускается без повторного выбора.', '',
             f'Проверены все **{c["exhaustive_combinations"]} комбинаций** снимка и разреза. '
-            f'Отклонены **{c["rejected_combinations"]} разреза на {c["rejected_images"]} снимках**. '
-            f'В миллионе опытов: **{t["status_counts"]["anatomy_skip"]}** анатомических пропусков.', '',
+            f'Отклонённые разрезы: **{c["rejected_combinations"]} на {c["rejected_images"]} снимках**. '
+            f'В {stats["experiments"]:,} опытах: **{t["status_counts"]["anatomy_skip"]}** анатомических пропусков.', '',
             f'- Проверены **{c["plate_length_measurements"]:,}** длин пластин по координатам после записи float32.',
             f'- Максимальное изменение длины: **{plate_error:.9f} px**, относительное — **{relative_error:.3g}**. '
             f'Изменений больше {c["plate_length_tolerance_px"]} px нет.',
@@ -260,8 +296,9 @@ def write_report(folder, stats, validation):
             f'**{c["linear_formula_max_abs_error"]:.3g}**.', '',
             'Подробные результаты: [geometry_statistics.json](geometry_statistics.json).', '',
         ]
-        lines[2:2] = section
+        lines[4:4] = section
     (folder / 'REPORT.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    (folder / 'validation.json').write_text(json.dumps(validation, indent=2) + '\n')
 
 
 if __name__ == '__main__':

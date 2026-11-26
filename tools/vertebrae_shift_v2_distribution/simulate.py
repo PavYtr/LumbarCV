@@ -178,7 +178,15 @@ def summary(values):
     return result
 
 
-def draw_plots(before, after, output, bins):
+def max_shift(values, mode='algebraic'):
+    """One signed score per image; magnitude ties use the first level."""
+    if mode == 'signed-max-abs':
+        indices = np.nanargmax(np.abs(values), axis=1)
+        return np.take_along_axis(values, indices[:, None], axis=1)[:, 0]
+    return np.nanmax(values, axis=1)
+
+
+def draw_plots(before, after, output, bins, mode='algebraic'):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -189,7 +197,7 @@ def draw_plots(before, after, output, bins):
                          'axes.spines.right': False})
     comparisons = [(level, before[:, i], after[:, i]) for i, level in enumerate(LEVELS)]
     comparisons += [('all_levels', before.ravel(), after.ravel()),
-                    ('max_shift', np.nanmax(before, axis=1), np.nanmax(after, axis=1))]
+                    ('max_shift', max_shift(before, mode), max_shift(after, mode))]
     (output / 'hist').mkdir(exist_ok=True)
     (output / 'ecdf').mkdir(exist_ok=True)
     histogram_data, cdf_data = {}, {}
@@ -205,6 +213,8 @@ def draw_plots(before, after, output, bins):
         fig, axes = plt.subplots(1, 2, figsize=(18, 7.5), layout='constrained')
         cdf_fig, cdf_axes = plt.subplots(1, 2, figsize=(18, 7.5), layout='constrained')
         title = name.replace('_', ' / ')
+        if name == 'max_shift' and mode == 'signed-max-abs':
+            title = 'Largest-magnitude shift with original sign'
         fig.suptitle(f'{title} — before and after VertebraeShiftV2', fontsize=22)
         cdf_fig.suptitle(f'{title} — empirical CDF', fontsize=22)
         histogram_data[name + '_edges'] = edges
@@ -255,13 +265,17 @@ def draw_plots(before, after, output, bins):
 
 
 def main():
+    global CACHE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     parser.add_argument('--experiments', type=int, default=1_000_000)
     parser.add_argument('--seed', type=int, default=21)
     parser.add_argument('--bins', type=int, default=100)
     parser.add_argument('--output-dir', type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument('--cache-dir', type=Path, default=CACHE)
+    parser.add_argument('--max-shift-mode', choices=('algebraic', 'signed-max-abs'), default='algebraic')
     args = parser.parse_args()
+    CACHE = args.cache_dir.resolve()
     if args.experiments < 1 or args.bins < 1:
         parser.error('experiments and bins must be positive')
     started = time.monotonic()
@@ -328,7 +342,8 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(output / 'simulation.npz', image_index=sampled,
                         image_id=np.asarray(image_ids)[sampled], before=before, after=after,
-                        before_max_shift=before.max(axis=1), after_max_shift=after.max(axis=1),
+                        before_max_shift=max_shift(before, args.max_shift_mode),
+                        after_max_shift=max_shift(after, args.max_shift_mode),
                         status=status, selected_gap=gap, sign=sign, sampled_ratio=ratio,
                         boundary_fraction=fraction, boundary_limited=limited, delta_xy=delta)
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -338,7 +353,7 @@ def main():
     distributions = {}
     for phase, values in (('before', before), ('after', after), ('train_baseline', originals)):
         distributions[phase] = {name: summary(values[:, i] if i < 5 else
-                                             values.ravel() if i == 5 else values.max(axis=1))
+                                             values.ravel() if i == 5 else max_shift(values, args.max_shift_mode))
                                 for i, name in enumerate(fields)}
     applied = status == STATUSES.index('applied')
     selected = gap >= 0
@@ -371,7 +386,10 @@ def main():
     stats = dict(seed=args.seed, experiments=n, train_images=len(records), params=params,
                  config=str(args.config), input_audit=audit, reference_verification=validation,
                  distributions=distributions, telemetry=telemetry,
-                 definition='S=dot(B-P,(B-A)/|B-A|)/|B-A|; max_shift=max(S1,...,S5), signed',
+                 max_shift_mode=args.max_shift_mode, cache_dir=str(CACHE), bins=args.bins,
+                 definition='S=dot(B-P,(B-A)/|B-A|)/|B-A|; max_shift=' + (
+                     'S[argmax(abs(S))], original sign, first level breaks magnitude ties'
+                     if args.max_shift_mode == 'signed-max-abs' else 'max(S1,...,S5), signed'),
                  sampling='Uniform train images with replacement, original labels every trial; V2 only',
                  baseline='Paired original float32 training labels for each sampled image; full train baseline also saved',
                  rng='Image sampling: NumPy Generator/PCG64(seed); V2: NumPy RandomState/MT19937(seed), independent streams',
@@ -380,7 +398,7 @@ def main():
                  versions=dict(python=platform.python_version(), numpy=np.__version__),
                  sha256={str(p.relative_to(ROOT) if p.is_relative_to(ROOT) else p):
                          hashlib.sha256(p.read_bytes()).hexdigest() for p in source_paths})
-    draw_plots(before, after, output, args.bins)
+    draw_plots(before, after, output, args.bins, args.max_shift_mode)
     stats['elapsed_seconds'] = time.monotonic() - started
     (output / 'statistics.json').write_text(json.dumps(stats, indent=2, allow_nan=False) + '\n')
     with (output / 'statistics.csv').open('w', newline='') as stream:
