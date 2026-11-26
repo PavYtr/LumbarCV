@@ -10,6 +10,7 @@
 | `RandomLumbarBBoxExpansion` | [bbox.py](bbox.py) | Асимметричное расширение области кропа и случайный поворот |
 | `RandomVertebraeCrop` | [vertebrae_crop.py](vertebrae_crop.py) | Кроп по размеченным точкам со случайными полями и наклоном позвоночника |
 | `RandomVertebraeShift` | [vertebrae_shift.py](vertebrae_shift.py) | Сдвиг верхней части изображения вдоль выбранного межпозвонкового промежутка |
+| `VertebraeShiftV2` | [vertebrae_shift_v2.py](vertebrae_shift_v2.py) | Тот же сдвиг с отдельным диапазоном величины для каждого направления |
 | `LumbarGridDistortion` | [grid_distortion.py](grid_distortion.py) | Нелинейная деформация изображения и точек по случайной сетке |
 | `FullImageBBox` | [vertebrae_crop.py](vertebrae_crop.py) | Вспомогательное преобразование: bbox на всё изображение |
 
@@ -20,13 +21,13 @@
 - Преобразования рассчитаны на один top-down экземпляр. Для позвоночника
   используется 22 точки: для каждого L1–L5 последовательно `TF`, `TB`, `BF`,
   `BB`, затем `S1TF`, `S1TB`. Полный порядок задан в `KEYPOINT_NAMES`.
-- У `RandomVertebraeCrop`, `RandomVertebraeShift` и `LumbarGridDistortion`
+- У `RandomVertebraeCrop`, `RandomVertebraeShift`, `VertebraeShiftV2` и `LumbarGridDistortion`
   при многоканальном `keypoints_visible` размеченность определяется первым
   каналом: значение `> 0` означает размеченную точку.
 - `RandomLumbarBBoxExpansion` и `RandomVertebraeCrop` задают
   `bbox_center`, `bbox_scale`, `bbox_rotation`. Пиксели и исходные точки
   преобразует следующий `TopdownAffine`.
-- `RandomVertebraeShift` и `LumbarGridDistortion` сразу меняют пиксели и
+- `RandomVertebraeShift`, `VertebraeShiftV2` и `LumbarGridDistortion` сразу меняют пиксели и
   координаты `keypoints`. Их нужно ставить до вычисления кропа,
   финального `TopdownAffine` и `GenerateTarget`.
 - Все описанные ниже значения по умолчанию взяты из конструкторов классов.
@@ -136,6 +137,56 @@ L1–L2, L2–L3, L3–L4, L4–L5 или L5–S1, каждый с вероят�
 Примеры: [shift-crop](../configs/rtmpose-m_lumbar-coco2000_vertebrae-shift-crop.py)
 и [shift-crop-modified](../configs/rtmpose-m_lumbar-coco2000_vertebrae-shift-crop-modified.py).
 
+## VertebraeShiftV2
+
+Повторяет `RandomVertebraeShift`, меняя выбор смещения и добавляя проверку
+анатомической корректности разреза. Сначала с
+вероятностью `0.5` выбирается отрицательное или положительное направление,
+затем величина равномерно выбирается из диапазона этого направления.
+Вероятность применения `prob` задаётся отдельно от вероятности направления.
+
+| Гиперпараметр | По умолчанию | Значение |
+| --- | --- | --- |
+| `prob` | `0.5` | Вероятность применения аугментации |
+| `negative_shift_ratio_range` | `(0, 0.25)` | Минимум и максимум величины смещения верхней части к спине (F → B) |
+| `positive_shift_ratio_range` | `(0, 0.25)` | Минимум и максимум величины смещения верхней части к передней части корпуса (B → F) |
+
+Оба диапазона содержат неотрицательные конечные числа `(min, max)`,
+`min <= max`. Величина задаётся в долях длины отрезка разреза: `0.25`
+означает 25%. Знак задаёт выбранное направление, поэтому отрицательные
+числа в диапазонах не нужны. Положительное смещение перемещает верхнюю
+анатомическую полуплоскость к передней части корпуса, отрицательное — к спине.
+Касательная направлена от анатомического переднего конца (`F`) к заднему (`B`),
+поэтому положительное смещение направлено против неё, а отрицательное — вдоль.
+После отражения или поворота направление на экране меняется, анатомический
+смысл знака сохраняется.
+
+Выбор промежутка, сдвиг изображения и точек, сохранение видимости и базовые
+проверки совпадают с `RandomVertebraeShift`. Дополнительно по `KEYPOINT_NAMES`
+предвычислены ожидаемые маски: все точки позвонков выше выбранного промежутка
+должны двигаться, все точки ниже — оставаться неподвижными. Если геометрическая
+полуплоскость не совпадает с этой маской хотя бы на одной размеченной точке
+(`visibility > 0`), аугментация пропускается без повторного выбора промежутка.
+Неразмеченные точки в этой проверке не участвуют. Ограничение по границам
+изображения может уменьшить итоговый сдвиг ниже заданного минимума.
+
+Пример подключения и настройки разных диапазонов:
+
+```python
+custom_imports = dict(
+    imports=['augmentations.vertebrae_shift_v2'],
+    allow_failed_imports=False,
+)
+
+# Элемент train_pipeline после LoadImage, до расчёта кропа и TopdownAffine:
+dict(
+    type='VertebraeShiftV2',
+    prob=0.5,
+    negative_shift_ratio_range=(0.1, 0.3),
+    positive_shift_ratio_range=(0.2, 0.6),
+)
+```
+
 ## LumbarGridDistortion
 
 **Как работает.** Обёртка над `albumentations.GridDistortion`: делит координатные
@@ -206,13 +257,15 @@ custom_imports = dict(
         'augmentations.bbox',
         'augmentations.vertebrae_crop',
         'augmentations.vertebrae_shift',
+        'augmentations.vertebrae_shift_v2',
         'augmentations.grid_distortion',
     ],
     allow_failed_imports=False,
 )
 ```
 
-`LumbarGridDistortion` не экспортируется в `augmentations/__init__.py`, поэтому
-для него необходимо явно импортировать `augmentations.grid_distortion`.
+`VertebraeShiftV2` и `LumbarGridDistortion` не экспортируются в
+`augmentations/__init__.py`, поэтому для них необходимо явно импортировать
+`augmentations.vertebrae_shift_v2` и `augmentations.grid_distortion` соответственно.
 Всем преобразованиям нужны NumPy, MMCV и MMPose; сдвигу и деформации также
 нужен OpenCV, а `LumbarGridDistortion` — совместимый Albumentations.

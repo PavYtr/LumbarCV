@@ -1,0 +1,82 @@
+{
+  "experiments": 1000000,
+  "seed": 21,
+  "params": {
+    "prob": 0.2,
+    "negative_shift_ratio_range": [
+      0.0,
+      0.11208967407259933
+    ],
+    "positive_shift_ratio_range": [
+      0.0,
+      0.4399108363611784
+    ]
+  },
+  "exhaustive_combinations": 8000,
+  "rejected_combinations": 43,
+  "rejected_images": 37,
+  "plate_length_tolerance_px": 0.001,
+  "plate_lengths": {
+    "L1T": {
+      "max_abs_change_px": 0.00012206938839653958,
+      "max_relative_change": 4.4007525565323753e-07,
+      "changes_above_tolerance": 0
+    },
+    "L1B": {
+      "max_abs_change_px": 0.0001362261242547902,
+      "max_relative_change": 5.031794509185277e-07,
+      "changes_above_tolerance": 0
+    },
+    "L2T": {
+      "max_abs_change_px": 0.00012200593198485876,
+      "max_relative_change": 4.2249256941305066e-07,
+      "changes_above_tolerance": 0
+    },
+    "L2B": {
+      "max_abs_change_px": 8.260721665465098e-05,
+      "max_relative_change": 3.862425367650672e-07,
+      "changes_above_tolerance": 0
+    },
+    "L3T": {
+      "max_abs_change_px": 8.050980162011001e-05,
+      "max_relative_change": 3.64523909249163e-07,
+      "changes_above_tolerance": 0
+    },
+    "L3B": {
+      "max_abs_change_px": 8.426129514305103e-05,
+      "max_relative_change": 3.7412918752577155e-07,
+      "changes_above_tolerance": 0
+    },
+    "L4T": {
+      "max_abs_change_px": 8.521780998194117e-05,
+      "max_relative_change": 3.8464586058362943e-07,
+      "changes_above_tolerance": 0
+    },
+    "L4B": {
+      "max_abs_change_px": 0.00010247900939930332,
+      "max_relative_change": 4.6027448768602067e-07,
+      "changes_above_tolerance": 0
+    },
+    "L5T": {
+      "max_abs_change_px": 0.000116221398172911,
+      "max_relative_change": 4.457709086005276e-07,
+      "changes_above_tolerance": 0
+    },
+    "L5B": {
+      "max_abs_change_px": 0.00013271911672063652,
+      "max_relative_change": 5.88874621582331e-07,
+      "changes_above_tolerance": 0
+    },
+    "S1T": {
+      "max_abs_change_px": 0.0,
+      "max_relative_change": 0.0,
+      "changes_above_tolerance": 0
+    }
+  },
+  "plate_length_measurements": 2192597,
+  "nonselected_shift_tolerance": 1e-06,
+  "nonselected_changed_events": 0,
+  "nonselected_max_abs_change": 4.783357810816957e-07,
+  "linear_formula_max_abs_error": 5.935622515440553e-07,
+  "reconstructed_metric_max_abs_error": 2.220446049250313e-16
+}
