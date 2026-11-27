@@ -1,0 +1,77 @@
+{
+  "verified_images": 200,
+  "gt_matches_annotations_float32": true,
+  "metrics_match_tolerance": 1e-12,
+  "metrics_file": "work_dirs/abs_signed_shift/rtmpose-m-lumbar-coco2000-vertebrae-shift-crop-modified/test-signed-max-abs/20261127_075838/20261127_075838.json",
+  "groups_by_original_split": {
+    "all": {
+      "images": 200,
+      "total": 4400,
+      "correct": {
+        "1.0": 4400,
+        "0.5": 4399,
+        "0.1": 4282,
+        "0.05": 3894
+      },
+      "pck": {
+        "1.0": 1.0,
+        "0.5": 0.9997727272727273,
+        "0.1": 0.9731818181818181,
+        "0.05": 0.885
+      }
+    },
+    "train": {
+      "images": 153,
+      "total": 3366,
+      "correct": {
+        "1.0": 3366,
+        "0.5": 3366,
+        "0.1": 3366,
+        "0.05": 3302
+      },
+      "pck": {
+        "1.0": 1.0,
+        "0.5": 1.0,
+        "0.1": 1.0,
+        "0.05": 0.9809863339275104
+      }
+    },
+    "val": {
+      "images": 26,
+      "total": 572,
+      "correct": {
+        "1.0": 572,
+        "0.5": 571,
+        "0.1": 494,
+        "0.05": 302
+      },
+      "pck": {
+        "1.0": 1.0,
+        "0.5": 0.9982517482517482,
+        "0.1": 0.8636363636363636,
+        "0.05": 0.527972027972028
+      }
+    },
+    "test": {
+      "images": 21,
+      "total": 462,
+      "correct": {
+        "1.0": 462,
+        "0.5": 462,
+        "0.1": 422,
+        "0.05": 290
+      },
+      "pck": {
+        "1.0": 1.0,
+        "0.5": 1.0,
+        "0.1": 0.9134199134199135,
+        "0.05": 0.6277056277056277
+      }
+    }
+  },
+  "sha256": {
+    "data/LumbarCoco2000SignedMaxAbsShiftTails/annotations/lumbar_keypoints_test.json": "b6bc267ecf5a0cc15daae2c00a2416136f6092d2e3c103a0610739225924acf3",
+    "work_dirs/abs_signed_shift/rtmpose-m-lumbar-coco2000-vertebrae-shift-crop-modified/test-signed-max-abs/predictions.pkl": "f1813e4ad1877ac4e19fc93512e2e312c8811e4dd60be00a1c1823d5213e8152",
+    "work_dirs/rtmpose-m-lumbar-coco2000-vertebrae-shift-crop-modified/best_LocalPCK_segment@0.1_PCK_epoch_200.pth": "29c6bc15191193121984b54046557aa4eeca957be5e943750605bdf09086de06"
+  }
+}
