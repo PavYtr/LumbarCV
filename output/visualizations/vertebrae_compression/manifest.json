@@ -1,0 +1,430 @@
+{
+  "geometry": "lower_endplate_local_frame",
+  "overlay_legend": {
+    "local_x": "cyan",
+    "local_y": "blue",
+    "displacement_vectors": "magenta, true scale"
+  },
+  "config": "/home/PavYtr/Projects/cv/configs/rtmpose-m_lumbar-coco2000_fullimage.py",
+  "train_annotation": "data/LumbarCoco2000/annotations/lumbar_keypoints_train.json",
+  "selection_seed": 42,
+  "selection": "One valid image per L1-L5; seeds selected for level and direction, images in seeded random order",
+  "parameters": {
+    "p": 1.0,
+    "compression_range": [
+      0.1,
+      0.4
+    ],
+    "opposite_compression_ratio_range": [
+      0.0,
+      0.4
+    ],
+    "anterior_probability": 0.8,
+    "lateral_margin_ratio": 0.3,
+    "min_height_ratio": 0.5,
+    "max_attempts": 10
+  },
+  "rejected_candidates": [],
+  "samples": [
+    {
+      "index": 595,
+      "image_id": 2506,
+      "image_path": "data/LumbarCoco2000/images/2506-F-030Y1.jpg",
+      "level": "L1",
+      "direction": "anterior",
+      "seed": 46,
+      "anterior_compression": 0.37520197138746786,
+      "posterior_compression": 0.030756569804836813,
+      "image_shape": [
+        2428,
+        1432,
+        3
+      ],
+      "output": "01_L1_2506-F-030Y1.jpg",
+      "detail_output": "01_L1_2506-F-030Y1_detail.jpg",
+      "pipeline_check": "FullImageBBox -> GetBBoxCenterScale -> TopdownAffine -> GenerateTarget -> PackPoseInputs",
+      "positive_target_weights": 22,
+      "max_other_keypoint_displacement": 0.0,
+      "local_frame": {
+        "origin_global_xy": [
+          697.7756042480469,
+          639.8499450683594
+        ],
+        "axis_x_global_xy": [
+          0.911758031371901,
+          0.41072775926255006
+        ],
+        "axis_y_global_xy": [
+          -0.41072775926255006,
+          0.911758031371901
+        ]
+      },
+      "top_displacements_global_xy": [
+        [
+          -26.90057373046875,
+          59.71551513671875
+        ],
+        [
+          -2.6849365234375,
+          5.960235595703125
+        ]
+      ],
+      "source_boundaries_local": {
+        "upper": [
+          [
+            -136.73341471913392,
+            -261.838627815884
+          ],
+          [
+            122.01791919379373,
+            -299.82179542363843
+          ]
+        ],
+        "top": [
+          [
+            -136.73341471913392,
+            -174.55908521058933
+          ],
+          [
+            122.01791919379373,
+            -212.54225281834377
+          ]
+        ],
+        "bottom": [
+          [
+            -130.82552100247713,
+            0.0
+          ],
+          [
+            130.82552100247713,
+            0.0
+          ]
+        ]
+      },
+      "horizontal_support_local": [
+        -217.00109543561723,
+        211.09320171896047
+      ]
+    },
+    {
+      "index": 868,
+      "image_id": 1989,
+      "image_path": "data/LumbarCoco2000/images/1989-M-020Y1.jpg",
+      "level": "L2",
+      "direction": "posterior",
+      "seed": 143,
+      "anterior_compression": 0.03829118392544613,
+      "posterior_compression": 0.3515535371328397,
+      "image_shape": [
+        2368,
+        1344,
+        3
+      ],
+      "output": "02_L2_1989-M-020Y1.jpg",
+      "detail_output": "02_L2_1989-M-020Y1_detail.jpg",
+      "pipeline_check": "FullImageBBox -> GetBBoxCenterScale -> TopdownAffine -> GenerateTarget -> PackPoseInputs",
+      "positive_target_weights": 22,
+      "max_other_keypoint_displacement": 0.0,
+      "local_frame": {
+        "origin_global_xy": [
+          545.6754302978516,
+          778.2862243652344
+        ],
+        "axis_x_global_xy": [
+          0.9976800621383155,
+          0.06807711518334833
+        ],
+        "axis_y_global_xy": [
+          -0.06807711518334833,
+          0.9976800621383155
+        ]
+      },
+      "top_displacements_global_xy": [
+        [
+          -0.46673583984375,
+          6.84002685546875
+        ],
+        [
+          -4.37396240234375,
+          64.10076904296875
+        ]
+      ],
+      "source_boundaries_local": {
+        "upper": [
+          [
+            -105.37828397636343,
+            -238.12801278271544
+          ],
+          [
+            130.84252433708363,
+            -218.02894838630846
+          ]
+        ],
+        "top": [
+          [
+            -108.70364412621721,
+            -179.04728307878162
+          ],
+          [
+            128.15602031511852,
+            -182.75971992253662
+          ]
+        ],
+        "bottom": [
+          [
+            -120.25412553146138,
+            0.0
+          ],
+          [
+            120.25412553146138,
+            0.0
+          ]
+        ]
+      },
+      "horizontal_support_local": [
+        -194.77716928543535,
+        202.67906406909248
+      ]
+    },
+    {
+      "index": 713,
+      "image_id": 2490,
+      "image_path": "data/LumbarCoco2000/images/2490-F-068Y1.jpg",
+      "level": "L3",
+      "direction": "anterior",
+      "seed": 242,
+      "anterior_compression": 0.24731460632117827,
+      "posterior_compression": 0.009544525296851425,
+      "image_shape": [
+        3036,
+        2356,
+        3
+      ],
+      "output": "03_L3_2490-F-068Y1.jpg",
+      "detail_output": "03_L3_2490-F-068Y1_detail.jpg",
+      "pipeline_check": "FullImageBBox -> GetBBoxCenterScale -> TopdownAffine -> GenerateTarget -> PackPoseInputs",
+      "positive_target_weights": 22,
+      "max_other_keypoint_displacement": 0.0,
+      "local_frame": {
+        "origin_global_xy": [
+          937.7074584960938,
+          1338.4414672851562
+        ],
+        "axis_x_global_xy": [
+          0.9856053116716835,
+          0.16906262036465514
+        ],
+        "axis_y_global_xy": [
+          -0.16906262036465514,
+          0.9856053116716835
+        ]
+      },
+      "top_displacements_global_xy": [
+        [
+          -9.9130859375,
+          57.7913818359375
+        ],
+        [
+          -0.384521484375,
+          2.2413330078125
+        ]
+      ],
+      "source_boundaries_local": {
+        "upper": [
+          [
+            -118.21847352545895,
+            -336.63277543865564
+          ],
+          [
+            183.04852286286584,
+            -273.8389903353754
+          ]
+        ],
+        "top": [
+          [
+            -150.8194597091495,
+            -237.08840356437568
+          ],
+          [
+            170.79320646194026,
+            -238.25992982701737
+          ]
+        ],
+        "bottom": [
+          [
+            -147.94821086459666,
+            0.0
+          ],
+          [
+            147.94821086459666,
+            0.0
+          ]
+        ]
+      },
+      "horizontal_support_local": [
+        -247.30325956047642,
+        267.2770063132672
+      ]
+    },
+    {
+      "index": 150,
+      "image_id": 1802,
+      "image_path": "data/LumbarCoco2000/images/1802-F-042Y1.jpg",
+      "level": "L4",
+      "direction": "anterior",
+      "seed": 345,
+      "anterior_compression": 0.38849994499417995,
+      "posterior_compression": 0.13368767186953864,
+      "image_shape": [
+        2428,
+        1100,
+        3
+      ],
+      "output": "04_L4_1802-F-042Y1.jpg",
+      "detail_output": "04_L4_1802-F-042Y1_detail.jpg",
+      "pipeline_check": "FullImageBBox -> GetBBoxCenterScale -> TopdownAffine -> GenerateTarget -> PackPoseInputs",
+      "positive_target_weights": 22,
+      "max_other_keypoint_displacement": 0.0,
+      "local_frame": {
+        "origin_global_xy": [
+          298.5044479370117,
+          1136.9630126953125
+        ],
+        "axis_x_global_xy": [
+          0.994802231943655,
+          -0.10182592656058828
+        ],
+        "axis_y_global_xy": [
+          0.10182592656058828,
+          0.994802231943655
+        ]
+      },
+      "top_displacements_global_xy": [
+        [
+          6.5806732177734375,
+          64.29083251953125
+        ],
+        [
+          2.296417236328125,
+          22.43524169921875
+        ]
+      ],
+      "source_boundaries_local": {
+        "upper": [
+          [
+            -67.1031704627057,
+            -262.047811524935
+          ],
+          [
+            143.8865460584764,
+            -203.8784246645296
+          ]
+        ],
+        "top": [
+          [
+            -98.50999978866591,
+            -166.3494362469107
+          ],
+          [
+            130.31080666976317,
+            -168.69516099768114
+          ]
+        ],
+        "bottom": [
+          [
+            -105.56273633419025,
+            0.0
+          ],
+          [
+            105.56273633419025,
+            0.0
+          ]
+        ]
+      },
+      "horizontal_support_local": [
+        -176.32479923537628,
+        201.0728695709492
+      ]
+    },
+    {
+      "index": 470,
+      "image_id": 919,
+      "image_path": "data/LumbarCoco2000/images/0919-F-039Y1.jpg",
+      "level": "L5",
+      "direction": "anterior",
+      "seed": 442,
+      "anterior_compression": 0.3425638004162874,
+      "posterior_compression": 0.10907451385830695,
+      "image_shape": [
+        2446,
+        1452,
+        3
+      ],
+      "output": "05_L5_0919-F-039Y1.jpg",
+      "detail_output": "05_L5_0919-F-039Y1_detail.jpg",
+      "pipeline_check": "FullImageBBox -> GetBBoxCenterScale -> TopdownAffine -> GenerateTarget -> PackPoseInputs",
+      "positive_target_weights": 22,
+      "max_other_keypoint_displacement": 0.0,
+      "local_frame": {
+        "origin_global_xy": [
+          696.7606201171875,
+          1558.3099975585938
+        ],
+        "axis_x_global_xy": [
+          0.9927879969896065,
+          -0.11988324750925328
+        ],
+        "axis_y_global_xy": [
+          0.11988324750925328,
+          0.9927879969896065
+        ]
+      },
+      "top_displacements_global_xy": [
+        [
+          6.3961181640625,
+          52.968017578125
+        ],
+        [
+          2.01690673828125,
+          16.7025146484375
+        ]
+      ],
+      "source_boundaries_local": {
+        "upper": [
+          [
+            -70.60236274703868,
+            -264.7393694897019
+          ],
+          [
+            149.1935081487564,
+            -216.91866708539044
+          ]
+        ],
+        "top": [
+          [
+            -91.42477578712152,
+            -155.74558499182575
+          ],
+          [
+            125.45204285507842,
+            -154.24180037213173
+          ]
+        ],
+        "bottom": [
+          [
+            -112.7852090248274,
+            0.0
+          ],
+          [
+            112.7852090248274,
+            0.0
+          ]
+        ]
+      },
+      "horizontal_support_local": [
+        -184.25638458879914,
+        196.92321841905016
+      ]
+    }
+  ]
+}
