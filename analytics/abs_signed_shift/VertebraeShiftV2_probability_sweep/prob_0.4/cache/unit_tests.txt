@@ -1,0 +1,33 @@
+test_1308_l3_l4_crossing_endplates_skip_without_resampling (test_vertebrae_shift_v2.VertebraeShiftV2AnatomyTests) ... ok
+test_all_gaps_remain_rigid_under_rotations_and_reflections (test_vertebrae_shift_v2.VertebraeShiftV2AnatomyTests) ... ok
+test_point_on_cut_is_stationary_and_rejected_if_expected_to_move (test_vertebrae_shift_v2.VertebraeShiftV2AnatomyTests) ... ok
+test_precomputed_masks_follow_names_for_each_gap (test_vertebrae_shift_v2.VertebraeShiftV2AnatomyTests) ... ok
+test_unlabelled_mismatch_is_ignored_for_all_visibility_shapes (test_vertebrae_shift_v2.VertebraeShiftV2AnatomyTests) ... ok
+test_wrong_nondefining_point_rejects_cut_beyond_selected_four (test_vertebrae_shift_v2.VertebraeShiftV2AnatomyTests) ... ok
+test_ranges_move_upper_landmarks_in_anatomical_direction (test_vertebrae_shift_v2.VertebraeShiftV2DirectionTests) ... ok
+test_bad_point_only_invalidates_affected_pair (test_analyze_vertebrae_shifts.CocoTests) ... ok
+test_conflicting_instances_are_reported (test_analyze_vertebrae_shifts.CocoTests) ... ok
+test_duplicates_within_and_across_splits (test_analyze_vertebrae_shifts.CocoTests) ... ok
+test_missing_annotation_and_strict_json (test_analyze_vertebrae_shifts.CocoTests) ... ok
+test_missing_point (test_analyze_vertebrae_shifts.CocoTests) ... ok
+test_negative_shifts_and_algebraic_maximum (test_analyze_vertebrae_shifts.CocoTests) ... ok
+test_percentiles_strict_exceedance (test_analyze_vertebrae_shifts.CocoTests) ... ok
+test_upper_anterior_point_is_not_used (test_analyze_vertebrae_shifts.CocoTests) ... ok
+test_verified_pair_mapping (test_analyze_vertebrae_shifts.CocoTests) ... ok
+test_wrong_layout_is_rejected (test_analyze_vertebrae_shifts.CocoTests) ... ok
+test_zero_length_saved_as_nan (test_analyze_vertebrae_shifts.CocoTests) ... ok
+test_aligned_posterior_corners (test_analyze_vertebrae_shifts.GeometryTests) ... ok
+test_histogram_bins_include_negative_values (test_analyze_vertebrae_shifts.GeometryTests) ... ok
+test_invalid_geometry_shape (test_analyze_vertebrae_shifts.GeometryTests) ... ok
+test_nonfinite (test_analyze_vertebrae_shifts.GeometryTests) ... ok
+test_oblique_plate_perpendicular_projection (test_analyze_vertebrae_shifts.GeometryTests) ... ok
+test_projection_outside_segment_is_not_clipped (test_analyze_vertebrae_shifts.GeometryTests) ... ok
+test_rotation_translation_reflection_and_scale_preserve_sign (test_analyze_vertebrae_shifts.GeometryTests) ... ok
+test_shift_left_is_positive (test_analyze_vertebrae_shifts.GeometryTests) ... ok
+test_shift_right_is_negative (test_analyze_vertebrae_shifts.GeometryTests) ... ok
+test_zero_lower_plate_length (test_analyze_vertebrae_shifts.GeometryTests) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.184s
+
+OK

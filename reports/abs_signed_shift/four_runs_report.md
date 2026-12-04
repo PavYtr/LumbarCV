@@ -1,12 +1,12 @@
-# RTMPose-m / BUU-LSPINE_2000: четыре запуска на разбиении signed max abs shift
+# RTMPose-m / BUU-LSPINE_2000: шесть запусков на разбиении signed max abs shift
 
-Дата отчёта: **27 ноября 2026 года**. Четыре основных запуска выполнены 26–27 ноября. Источники — сохранённые конфиги, train/test-журналы и `predictions.pkl` в `work_dirs/abs_signed_shift/`. При подготовке их сравнения повторное обучение и инференс не выполнялись. Метрики test независимо пересчитаны по предсказаниям: подтверждены 200 снимков, совпадение GT с текущими аннотациями и все четыре показателя с точностью 1e−12. Дополнительно 27 ноября выполнен инференс ранее обученной модели `vertebrae-shift-crop-modified` на том же test; его результаты и пересечения с исходными выборками приведены отдельно ниже.
+Дата обновления отчёта: **4 декабря 2026 года**. Первые четыре запуска выполнены 26–27 ноября, ещё два — 4 декабря. Источники — сохранённые конфиги, train/test-журналы и `predictions.pkl` в `work_dirs/abs_signed_shift/`. При подготовке отчёта повторное обучение и инференс не выполнялись. Метрики test независимо пересчитаны по предсказаниям: для каждого запуска подтверждены 200 снимков, совпадение GT с текущими аннотациями и все четыре показателя с точностью 1e−12. Для двух новых дампов проверены также видимость точек и точное совпадение множества test image_id; GT сопоставлен после приведения аннотаций к float32.
 
-Лучший результат по основному показателю **Local PCK @ 10%** получил **RandomVertebraeShift + grid distortion + crop: 83.9545% на test**. Вариант V2 с теми же grid/crop получил **81.0909%**. Разница — **2.8636 процентного пункта**, или **126 правильных точек из 4400** в пользу исходного shift.
+Лучший результат по основному показателю **Local PCK @ 10%** среди шести запусков сохранил **RandomVertebraeShift + grid distortion + crop: 83.9545% на test**. Новый V2 с вероятностью сдвига 0.8 получил **83.1818%**, grid + crop без сдвига — **79.0455%**. Отставание нового V2 от лидера — **0.7727 процентного пункта**, или **34 точки из 4400**. При сравнении ноябрьских и декабрьских запусков следует учитывать различие точности вычислений: первые выполнены с AMP, новые — без AMP.
 
 ## Данные и протокол
 
-Все четыре сохранённых конфига используют `data/LumbarCoco2000SignedMaxAbsShiftTails/`: **1600 train / 200 validation / 200 test**. SHA-256 трёх JSON совпадают с [зафиксированной статистикой разбиения](signed_max_abs_tail_split/split_statistics.json).
+Все шесть сохранённых конфигов используют `data/LumbarCoco2000SignedMaxAbsShiftTails/`: **1600 train / 200 validation / 200 test**. SHA-256 трёх JSON совпадают с [зафиксированной статистикой разбиения](signed_max_abs_tail_split/split_statistics.json).
 
 Для каждого снимка из пяти межпозвонковых смещений выбирается значение с максимальным модулем с сохранением исходного знака: `S[argmax(abs(S))]`. Для одной пары `S = dot(B − P, B − A) / |B − A|²`, где P — задний нижний угол верхнего позвонка, A и B — передний и задний углы верхней пластинки нижнего позвонка. Значения для разбиения пересчитаны по исходному BUU CSV.
 
@@ -25,7 +25,7 @@ Train содержит 1470 снимков с отрицательным выб�
 
 ## Общие параметры обучения
 
-| Параметр | Значение во всех четырёх запусках |
+| Параметр | Значение в запусках |
 |---|---|
 | Модель | RTMPose-m: CSPNeXt-m + RTMCCHead, 22 точки |
 | Вход | 256 × 512, ширина × высота |
@@ -35,13 +35,13 @@ Train содержит 1470 снимков с отрицательным выб�
 | Validation / test | Batch 16, 4 workers, 13 batch |
 | Инициализация | Предобученный backbone; `load_from=None`, `resume=False` |
 | Оптимизатор | AdamW, LR 0.0005, weight decay 0.05, clip grad norm 35 |
-| Точность вычислений | AMP, `AmpOptimWrapper`, dynamic loss scale |
+| Точность вычислений | Ноябрьские четыре запуска: AMP, `AmpOptimWrapper`, dynamic loss scale; два декабрьских: `OptimWrapper`, без AMP |
 | Scheduler | Linear warmup 500 итераций; cosine на эпохах 105–210 до LR 0.000025 |
 | EMA | `ExpMomentumEMA`, momentum 0.0002, `update_buffers=True` |
 | Выбор checkpoint | Максимум validation `LocalPCK/segment@0.1/PCK`, проверка каждые 10 эпох |
 | GPU | Одна NVIDIA GeForce RTX 5070 Ti |
 
-В исходных конфигах указан `OptimWrapper`; фактические сохранённые конфиги подтверждают включение AMP при запуске.
+В исходных конфигах указан `OptimWrapper`. В сохранённых конфигурациях ноябрьских запусков он заменён на `AmpOptimWrapper`; в обоих декабрьских остался `OptimWrapper`. Поэтому сравнение между датами не является контролем только одной аугментации.
 
 ## Выбранные аугментации
 
@@ -51,6 +51,8 @@ Train содержит 1470 снимков с отрицательным выб�
 | Shift | `RandomVertebraeShift`, `prob=0.2`, `max_shift_ratio=1.25` | Нет | Нет |
 | Shift + grid + crop | Те же параметры исходного shift | `p=0.5`, `num_steps=5`, диапазон (−0.05, 0.05), `normalized=True`, remapping `mask` | `apply_prob=0.8`, общая статистика crop |
 | Shift V2 + grid + crop | `VertebraeShiftV2`, `prob=0.2`, отрицательный диапазон (0, 0.30), положительный (0, 0.35) | Те же параметры grid | Те же параметры crop |
+| Grid + crop (04.12) | Нет | Те же параметры grid | Те же параметры crop |
+| Shift V2 p=0.8 + grid + crop (04.12) | `VertebraeShiftV2`, `prob=0.8`, отрицательный диапазон (0, 0.30), положительный (0, 0.35) | Те же параметры grid | Те же параметры crop |
 
 ### Исходный RandomVertebraeShift
 
@@ -62,7 +64,7 @@ Train содержит 1470 снимков с отрицательным выб�
 
 ### VertebraeShiftV2
 
-В сохранённом конфиге фактического запуска заданы:
+В сохранённом конфиге ноябрьского запуска заданы:
 
 ```python
 dict(type='VertebraeShiftV2', prob=0.2,
@@ -76,9 +78,13 @@ dict(type='VertebraeShiftV2', prob=0.2,
 
 **Числа 0.30/0.35 подтверждены сохранённым конфигом и журналом запуска.** Комментарий в рабочем конфиге V2 остался от прежних диапазонов 0.112089674…/0.439910836… и ссылается на старое разбиение. Для данного запуска он не описывает фактические параметры; отчёт использует исполняемые значения. Причина выбора именно 0.30/0.35 в артефактах запуска не зафиксирована.
 
+В декабрьском варианте `shift-v2-grid-crop-fullimage_v2` вероятность попытки сдвига повышена с **0.2 до 0.8**; диапазоны 0.30/0.35 сохранены. Вероятность не равна фактической доле изменённых примеров: геометрические проверки могут отменить перенос. Комментарий про вероятность 0.2 в этом конфиге устарел; исполняемое значение равно 0.8.
+
+Новый `grid-crop-fullimage` вообще не содержит shift в train pipeline, несмотря на оставшиеся упоминания `RandomVertebraeShift` в описании и комментариях. Он позволяет сравнить два декабрьских рецепта с одинаковыми grid/crop и точностью вычислений.
+
 ### LumbarGridDistortion
 
-В двух полных рецептах после shift применяется деформация сетки:
+В четырёх рецептах с grid/crop применяется деформация сетки (если shift присутствует, он выполняется раньше):
 
 - `p=0.5`: вероятность применения 50%.
 - `num_steps=5`: пять шагов сетки по осям.
@@ -91,7 +97,7 @@ dict(type='VertebraeShiftV2', prob=0.2,
 
 ### RandomVertebraeCrop
 
-В двух полных рецептах crop включён с вероятностью **80%**. Параметры получены из `reports/vertebrae_statistics_train.json`:
+В четырёх рецептах с crop он включён с вероятностью **80%**. Параметры получены из `reports/vertebrae_statistics_train.json`:
 
 | Параметр | Диапазон равномерного выбора |
 |---|---|
@@ -106,9 +112,9 @@ dict(type='VertebraeShiftV2', prob=0.2,
 
 ### Порядок преобразований и оценка
 
-Полный рецепт обучения: `LoadImage → Shift / ShiftV2 → FullImageBBox → GridDistortion → GetBBoxCenterScale(padding=1.0) → RandomVertebraeCrop → TopdownAffine(256×512) → GenerateTarget → PackPoseInputs`. В Shift отсутствуют grid и crop; в Full image отсутствуют все три случайных преобразования.
+Полный рецепт обучения: `LoadImage → Shift / ShiftV2 → FullImageBBox → GridDistortion → GetBBoxCenterScale(padding=1.0) → RandomVertebraeCrop → TopdownAffine(256×512) → GenerateTarget → PackPoseInputs`. В Shift отсутствуют grid и crop; в Full image отсутствуют все три случайных преобразования. В декабрьском Grid + crop пропущен только шаг Shift; новый V2 использует тот же порядок с `prob=0.8`.
 
-На validation/test во всех четырёх случаях используется полный снимок: `LoadImage → FullImageBBox → GetBBoxCenterScale(padding=1.0) → TopdownAffine(256×512) → PackPoseInputs`. Случайные аугментации отсутствуют, `flip_test=False`.
+На validation/test во всех шести случаях используется полный снимок: `LoadImage → FullImageBBox → GetBBoxCenterScale(padding=1.0) → TopdownAffine(256×512) → PackPoseInputs`. Случайные аугментации отсутствуют, `flip_test=False`.
 
 ## Результаты
 
@@ -120,6 +126,8 @@ dict(type='VertebraeShiftV2', prob=0.2,
 | Shift | 210 | 51.2273 | 40.1136 | 1765 / 4400 | 11.1136 |
 | **Shift + grid + crop** | **210** | **94.3409** | **83.9545** | **3694 / 4400** | **10.3864** |
 | Shift V2 + grid + crop | 200 | 93.2045 | 81.0909 | 3568 / 4400 | 12.1136 |
+| Grid + crop (04.12) | 190 | 91.5909 | 79.0455 | 3478 / 4400 | 12.5455 |
+| Shift V2 p=0.8 + grid + crop (04.12) | 190 | 93.7727 | 83.1818 | 3660 / 4400 | 10.5909 |
 
 | Вариант | Test @ 100% | Test @ 50% | Test @ 10% | Test @ 5% |
 |---|---:|---:|---:|---:|
@@ -127,42 +135,20 @@ dict(type='VertebraeShiftV2', prob=0.2,
 | Shift | 99.0682 | 94.2727 | 40.1136 | 13.5455 |
 | **Shift + grid + crop** | **98.9091** | **96.3636** | **83.9545** | **55.2727** |
 | Shift V2 + grid + crop | 98.6364 | 95.9773 | 81.0909 | 51.5909 |
+| Grid + crop (04.12) | 98.9318 | 95.6364 | 79.0455 | 49.4318 |
+| Shift V2 p=0.8 + grid + crop (04.12) | 98.2045 | 95.2500 | 83.1818 | 54.2045 |
 
 Добавление одного исходного shift к Full image повышает test @ 10% на **27.5909 п.п.** Добавление grid и crop вместе к Shift — ещё на **43.8409 п.п.** На данном наборе полные рецепты существенно лучше локализуют точки при строгих допусках. Однако отдельный вклад grid и crop из этих четырёх запусков определить нельзя: они добавлены совместно.
 
 При одинаковых grid/crop исходный shift превосходит V2 на **2.8636 п.п.** при допуске 10% и на **3.6818 п.п.** при допуске 5% (162 дополнительные правильные точки). При допуске 100% немного выше отдельный Shift; преимущество полного рецепта проявляется прежде всего в точной локализации.
 
-## Дополнительная оценка ранее обученной modified shift + crop
+### Два новых запуска 4 декабря
 
-**27 ноября 2026 года** модель из `work_dirs/rtmpose-m-lumbar-coco2000-vertebrae-shift-crop-modified/` оценена на всех **200 test-снимках SignedMaxAbsShiftTails** без переобучения. Загружен `best_LocalPCK_segment@0.1_PCK_epoch_200.pth`, ранее выбранный по validation исходного разбиения `LumbarCoco2000`. Его исходный лучший validation @ 10% — **91.9545%**; этот validation относится к другой выборке и не добавлен в общую таблицу четырёх запусков.
+Оба новых запуска завершили 210 эпох; для test в обоих случаях загружен лучший validation-checkpoint эпохи **190**. У Grid + crop validation @ 10% на эпохе 210 повторил результат эпохи 190; сохранённым лучшим остался checkpoint эпохи 190.
 
-Взята сохранённая конфигурация модели; для оценки заменён `test_dataloader.dataset.data_root` на `data/LumbarCoco2000SignedMaxAbsShiftTails/` и заданы те же четыре порога LocalPCK, что в основном сравнении. Test pipeline: полный снимок, padding 1.0, `TopdownAffine(256×512)`, без случайных аугментаций, `flip_test=False`. Обучение исходной модели использовало `RandomVertebraeShift(prob=0.2, max_shift_ratio=1.25)` и `RandomVertebraeCrop(apply_prob=0.8)`, без grid distortion.
+При одинаковых grid/crop, seed 21 и `OptimWrapper` добавление V2 с `prob=0.8` увеличило test @ 10% с **79.0455% до 83.1818%**: **+4.1364 п.п.**, или **182 точки**. При допуске 5% улучшение составило **+4.7727 п.п.**, или **210 точек** (2175 → 2385 из 4400). На более мягких порогах 50% и 100% новый V2 уступил Grid + crop соответственно на 0.3864 и 0.7273 п.п.; преимущество относится к строгой локализации.
 
-| Порог LocalPCK, segment | Результат, % | Правильных точек |
-|---|---:|---:|
-| 100% | 100.0000 | 4400 / 4400 |
-| 50% | 99.9773 | 4399 / 4400 |
-| **10%** | **97.3182** | **4282 / 4400** |
-| 5% | 88.5000 | 3894 / 4400 |
-
-Предсказания содержат ровно 200 уникальных test-снимков и 4400 допустимых точек. GT совпадает с текущими test-аннотациями после штатного приведения координат к float32. Все четыре метрики независимо пересчитаны по `predictions.pkl` и совпадают с JSON test-журнала с точностью 1e−12.
-
-**Это не независимый test для данной модели:** по именам снимков 153 из 200 входили в её исходный train, 26 — в исходный validation, 21 — в исходный test. Разбивка результата по происхождению снимков:
-
-| Выборка исходного LumbarCoco2000 | Снимков | LocalPCK @ 10%, % | Правильных @ 10% | LocalPCK @ 5%, % |
-|---|---:|---:|---:|---:|
-| Train | 153 | 100.0000 | 3366 / 3366 | 98.0986 |
-| Validation | 26 | 86.3636 | 494 / 572 | 52.7972 |
-| Test | 21 | 91.3420 | 422 / 462 | 62.7706 |
-
-Общий результат выше Shift + grid + crop из основного сравнения на **13.3636 п.п.** при допуске 10% (588 точек), но это различие нельзя трактовать как преимущество рецепта: **76.5%** оцениваемых снимков участвовали в обучении modified-модели, ещё **13%** — в выборе checkpoint. Только 21 снимок (**10.5%**) относится к её исходному test; метрика на этом малом подмножестве не заменяет оценку на полном независимом test. Основной вывод о сравнении четырёх моделей на новом разбиении остаётся прежним.
-
-Артефакты дополнительного теста:
-
-- [Исходный конфиг обучения](../../work_dirs/rtmpose-m-lumbar-coco2000-vertebrae-shift-crop-modified/rtmpose-m_lumbar-coco2000_vertebrae-shift-crop-modified.py) и [checkpoint эпохи 200](../../work_dirs/rtmpose-m-lumbar-coco2000-vertebrae-shift-crop-modified/best_LocalPCK_segment@0.1_PCK_epoch_200.pth).
-- [Конфиг выполненного теста](../../work_dirs/abs_signed_shift/rtmpose-m-lumbar-coco2000-vertebrae-shift-crop-modified/test-signed-max-abs/test_config.py).
-- [Точные метрики](../../work_dirs/abs_signed_shift/rtmpose-m-lumbar-coco2000-vertebrae-shift-crop-modified/test-signed-max-abs/20261127_075838/20261127_075838.json) и [test-журнал](../../work_dirs/abs_signed_shift/rtmpose-m-lumbar-coco2000-vertebrae-shift-crop-modified/test-signed-max-abs/20261127_075838/20261127_075838.log).
-- [Предсказания](../../work_dirs/abs_signed_shift/rtmpose-m-lumbar-coco2000-vertebrae-shift-crop-modified/test-signed-max-abs/predictions.pkl) и [проверка метрик, пересечений и SHA-256](../../work_dirs/abs_signed_shift/rtmpose-m-lumbar-coco2000-vertebrae-shift-crop-modified/test-signed-max-abs/verification.json).
+Относительно ноябрьского V2 с `prob=0.2` новый V2 прибавил **2.0909 п.п.** при допуске 10% (92 точки) и **2.6136 п.п.** при 5% (115 точек). Приписывать весь прирост повышению вероятности нельзя: одновременно изменился режим вычислений с AMP на обычный `OptimWrapper`. От ноябрьского Shift + grid + crop новый V2 отстаёт на **0.7727 п.п.** при 10% и **1.0682 п.п.** при 5%.
 
 ## Фактическая длительность
 
@@ -174,20 +160,22 @@ dict(type='VertebraeShiftV2', prob=0.2,
 | Shift + grid + crop | 26.11, 16:58:56 | 26.11, 19:59:58 | 3 ч 1 мин 2 с |
 | Shift V2 + grid + crop | 26.11, 20:00:27 | 26.11, 23:03:46 | 3 ч 3 мин 19 с |
 | Shift | 26.11, 23:04:09 | 27.11, 00:02:40 | 58 мин 31 с |
+| Grid + crop | 04.12, 00:03:50 | 04.12, 02:27:23 | 2 ч 23 мин 33 с |
+| Shift V2 p=0.8 + grid + crop | 04.12, 02:27:49 | 04.12, 07:15:17 | 4 ч 47 мин 28 с |
 
-Суммарно интервалы train составили **7 ч 33 мин 2 с**. От первой записи первого обучения до последней записи последнего test прошло **7 ч 34 мин 38 с**. Каждый test занял около 13–14 секунд между первой и последней записью журнала.
+Для четырёх ноябрьских запусков суммарные интервалы train составили **7 ч 33 мин 2 с**; от первой записи обучения до последней записи test прошло **7 ч 34 мин 38 с**. Для двух декабрьских запусков сумма train-интервалов — **7 ч 11 мин 1 с**, вся последовательность от первой записи train до последней записи второго test — **7 ч 11 мин 46 с** (00:03:50–07:15:36). Суммарные train-интервалы всех шести запусков — **14 ч 44 мин 3 с**. Длительности не следует трактовать как чистую стоимость аугментаций: режим AMP между сериями различается.
 
 ## Ограничения интерпретации
 
-**Статистика crop сохранена от старого train.** Её файл указывает `data/LumbarCoco2000/annotations/lumbar_keypoints_train.json`; по сохранённым `samples.image_id` он содержит **1290 снимков нового train, 157 нового validation и 153 нового test**. Следовательно, параметры распределения crop частично рассчитаны по разметке новых validation/test. Это касается двух вариантов с crop и ограничивает трактовку их результатов как полностью независимой оценки на отложенной разметке. Прямого включения этих test-снимков в train-дataloader сохранённые конфиги не показывают. Для следующего сравнения статистику следует пересчитать только по новому train и переобучить варианты с crop.
+**Статистика crop сохранена от старого train.** Её файл указывает `data/LumbarCoco2000/annotations/lumbar_keypoints_train.json`; по сохранённым `samples.image_id` он содержит **1290 снимков нового train, 157 нового validation и 153 нового test**. Следовательно, параметры распределения crop частично рассчитаны по разметке новых validation/test. Это касается всех четырёх вариантов с crop и ограничивает трактовку их результатов как полностью независимой оценки на отложенной разметке. Прямого включения этих test-снимков в train-дataloader сохранённые конфиги не показывают. Для следующего сравнения статистику следует пересчитать только по новому train и переобучить варианты с crop.
 
-У всех вариантов один seed. Это сравнение конкретных запусков без оценки разброса между seed; одинаковый seed при разных transform не обеспечивает одинаковую последовательность crop/grid. Более низкий результат V2 согласуется с гипотезой о пользе большей амплитуды shift, но сам по себе её не доказывает: вместе изменяются амплитуда, асимметрия и потребление случайных чисел.
+У всех вариантов один seed. Это сравнение конкретных запусков без оценки разброса между seed; одинаковый seed при разных transform не обеспечивает одинаковую последовательность crop/grid. Более низкий результат ноябрьского V2 относительно ноябрьского исходного shift согласуется с гипотезой о пользе большей амплитуды shift, но сам по себе её не доказывает: вместе изменяются амплитуда, асимметрия и потребление случайных чисел.
 
 Алгоритмические детали и значения по умолчанию описаны по текущим локальным модулям аугментаций; их отдельные копии не архивированы рядом с checkpoint. Явные параметры запуска взяты из сохранённых конфигов и журналов. Устаревший комментарий V2 нельзя использовать для восстановления фактических диапазонов.
 
 ## Артефакты
 
-Для каждого запуска в `work_dirs/abs_signed_shift/<имя конфига>/` сохранены конфиг, train-журнал, `vis_data/scalars.json`, лучший checkpoint и каталог `test-best/` с test-журналом, JSON метрик и `predictions.pkl`.
+Для четырёх ноябрьских запусков в `work_dirs/abs_signed_shift/<имя конфига>/`, для двух декабрьских — в `work_dirs/abs_signed_shift/run_20261204_000343/<имя конфига>/` сохранены конфиг, train-журнал, `vis_data/scalars.json`, лучший checkpoint и каталог `test-best/` с test-журналом, JSON метрик и `predictions.pkl`.
 
 | Вариант | Сохранённый конфиг | Лучший checkpoint |
 |---|---|---|
@@ -195,3 +183,10 @@ dict(type='VertebraeShiftV2', prob=0.2,
 | Shift | [Конфиг](../../work_dirs/abs_signed_shift/rtmpose-m_lumbar-coco2000_shift-tail_vertebrae-shift-fullimage/rtmpose-m_lumbar-coco2000_shift-tail_vertebrae-shift-fullimage.py) | `best_LocalPCK_segment@0.1_PCK_epoch_210.pth` |
 | Shift + grid + crop | [Конфиг](../../work_dirs/abs_signed_shift/rtmpose-m_lumbar-coco2000_shift-tail_shift-grid-crop-fullimage/rtmpose-m_lumbar-coco2000_shift-tail_shift-grid-crop-fullimage.py) | `best_LocalPCK_segment@0.1_PCK_epoch_210.pth` |
 | Shift V2 + grid + crop | [Конфиг](../../work_dirs/abs_signed_shift/rtmpose-m_lumbar-coco2000_shift-tail_shift-v2-grid-crop-fullimage/rtmpose-m_lumbar-coco2000_shift-tail_shift-v2-grid-crop-fullimage.py) | `best_LocalPCK_segment@0.1_PCK_epoch_200.pth` |
+| Grid + crop (04.12) | [Конфиг](../../work_dirs/abs_signed_shift/run_20261204_000343/rtmpose-m_lumbar-coco2000_shift-tail_grid-crop-fullimage/rtmpose-m_lumbar-coco2000_shift-tail_grid-crop-fullimage.py) | `best_LocalPCK_segment@0.1_PCK_epoch_190.pth` |
+| Shift V2 p=0.8 + grid + crop (04.12) | [Конфиг](../../work_dirs/abs_signed_shift/run_20261204_000343/rtmpose-m_lumbar-coco2000_shift-tail_shift-v2-grid-crop-fullimage_v2/rtmpose-m_lumbar-coco2000_shift-tail_shift-v2-grid-crop-fullimage_v2.py) | `best_LocalPCK_segment@0.1_PCK_epoch_190.pth` |
+
+Проверяемые артефакты декабрьских запусков:
+
+- **Grid + crop:** [train-журнал](../../work_dirs/abs_signed_shift/run_20261204_000343/rtmpose-m_lumbar-coco2000_shift-tail_grid-crop-fullimage/20261204_000346/20261204_000346.log), [точные test-метрики](../../work_dirs/abs_signed_shift/run_20261204_000343/rtmpose-m_lumbar-coco2000_shift-tail_grid-crop-fullimage/test-best/20261204_022727/20261204_022727.json), [test-журнал](../../work_dirs/abs_signed_shift/run_20261204_000343/rtmpose-m_lumbar-coco2000_shift-tail_grid-crop-fullimage/test-best/20261204_022727/20261204_022727.log), [предсказания](../../work_dirs/abs_signed_shift/run_20261204_000343/rtmpose-m_lumbar-coco2000_shift-tail_grid-crop-fullimage/test-best/predictions.pkl).
+- **Shift V2 p=0.8 + grid + crop:** [train-журнал](../../work_dirs/abs_signed_shift/run_20261204_000343/rtmpose-m_lumbar-coco2000_shift-tail_shift-v2-grid-crop-fullimage_v2/20261204_022745/20261204_022745.log), [точные test-метрики](../../work_dirs/abs_signed_shift/run_20261204_000343/rtmpose-m_lumbar-coco2000_shift-tail_shift-v2-grid-crop-fullimage_v2/test-best/20261204_071519/20261204_071519.json), [test-журнал](../../work_dirs/abs_signed_shift/run_20261204_000343/rtmpose-m_lumbar-coco2000_shift-tail_shift-v2-grid-crop-fullimage_v2/test-best/20261204_071519/20261204_071519.log), [предсказания](../../work_dirs/abs_signed_shift/run_20261204_000343/rtmpose-m_lumbar-coco2000_shift-tail_shift-v2-grid-crop-fullimage_v2/test-best/predictions.pkl).

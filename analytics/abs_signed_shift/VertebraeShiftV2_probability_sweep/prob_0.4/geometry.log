@@ -1,0 +1,25 @@
+{
+  "experiments": 1000000,
+  "seed": 21,
+  "params": {
+    "prob": 0.4,
+    "negative_shift_ratio_range": [
+      0.0,
+      0.3
+    ],
+    "positive_shift_ratio_range": [
+      0.0,
+      0.35
+    ]
+  },
+  "exhaustive_combinations": 8000,
+  "rejected_combinations": 28,
+  "rejected_images": 27,
+  "plate_length_tolerance_px": 0.001,
+  "plate_length_measurements": 4381278,
+  "nonselected_shift_tolerance": 1e-06,
+  "nonselected_changed_events": 0,
+  "nonselected_max_abs_change": 5.369567438393008e-07,
+  "linear_formula_max_abs_error": 6.180494410285009e-07,
+  "reconstructed_metric_max_abs_error": 1.6653345369377348e-16
+}

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "experiments": 1000000,
+  "replayed_trials": 10000,
+  "replay_exact": true,
+  "image_header_sizes_verified": 1600,
+  "source_hashes_verified": true,
+  "histogram_integrals_verified": true,
+  "ecdf_monotonicity_verified": true,
+  "existing_unit_tests_passed": 28,
+  "rare_cases_verified_against_original": 1509
+}

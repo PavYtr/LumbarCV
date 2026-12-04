@@ -1,0 +1,114 @@
+Reference verification: {'cases': 341, 'exact_coordinate_equality': True, 'identical_rng_consumption': True, 'statuses': {'applied': 320, 'anatomy_skip': 4, 'zero_delta': 8, 'invalid_cut': 4, 'invalid_source': 1, 'boundary_blocked': 1, 'probability_skip': 2, 'zero_ranges': 1}, 'pixel_resampling': 'identity only in reference verification'}
+100,000/1,000,000; elapsed 15.6s
+200,000/1,000,000; elapsed 26.3s
+300,000/1,000,000; elapsed 37.1s
+400,000/1,000,000; elapsed 47.7s
+500,000/1,000,000; elapsed 58.4s
+600,000/1,000,000; elapsed 69.2s
+700,000/1,000,000; elapsed 79.8s
+800,000/1,000,000; elapsed 90.5s
+900,000/1,000,000; elapsed 101.1s
+1,000,000/1,000,000; elapsed 111.8s
+{
+  "status_counts": {
+    "probability_skip": 600283,
+    "zero_ranges": 0,
+    "invalid_cut": 0,
+    "zero_delta": 0,
+    "invalid_source": 0,
+    "boundary_blocked": 0,
+    "invalid_stored": 4,
+    "applied": 398298,
+    "anatomy_skip": 1415
+  },
+  "status_frequencies": {
+    "probability_skip": 0.600283,
+    "zero_ranges": 0.0,
+    "invalid_cut": 0.0,
+    "zero_delta": 0.0,
+    "invalid_source": 0.0,
+    "boundary_blocked": 0.0,
+    "invalid_stored": 4e-06,
+    "applied": 0.398298,
+    "anatomy_skip": 0.001415
+  },
+  "skipped": {
+    "count": 601702,
+    "denominator": 1000000,
+    "frequency": 0.601702
+  },
+  "applied": {
+    "count": 398298,
+    "denominator": 1000000,
+    "frequency": 0.398298
+  },
+  "boundary_limited_all": {
+    "count": 94,
+    "denominator": 1000000,
+    "frequency": 9.4e-05
+  },
+  "boundary_limited_selected": {
+    "count": 94,
+    "denominator": 399717,
+    "frequency": 0.0002351663802140014
+  },
+  "boundary_limited_applied": {
+    "count": 90,
+    "denominator": 398298,
+    "frequency": 0.00022596146603799165
+  },
+  "gap_counts": {
+    "L1_L2": 79549,
+    "L2_L3": 80143,
+    "L3_L4": 79927,
+    "L4_L5": 79713,
+    "L5_S1": 80385
+  },
+  "positive_draws": 200247,
+  "negative_draws": 199470,
+  "unselected_level_change_tolerance": 1e-06,
+  "unselected_changed_experiments": {
+    "count": 0,
+    "denominator": 398298,
+    "frequency": 0.0
+  },
+  "unselected_changed_measurements": {
+    "count": 0,
+    "denominator": 1593192,
+    "frequency": 0.0
+  },
+  "unselected_exact_inequality": {
+    "count": 278740,
+    "denominator": 1593192,
+    "frequency": 0.17495694178730498
+  },
+  "unselected_max_abs_change": 5.369567438393008e-07,
+  "unselected_change_by_level": {
+    "L1_L2": {
+      "count": 0,
+      "denominator": 319433,
+      "frequency": 0.0
+    },
+    "L2_L3": {
+      "count": 0,
+      "denominator": 318267,
+      "frequency": 0.0
+    },
+    "L3_L4": {
+      "count": 0,
+      "denominator": 318773,
+      "frequency": 0.0
+    },
+    "L4_L5": {
+      "count": 0,
+      "denominator": 318645,
+      "frequency": 0.0
+    },
+    "L5_S1": {
+      "count": 0,
+      "denominator": 318074,
+      "frequency": 0.0
+    }
+  }
+}
+Saved to /home/PavYtr/Projects/cv/analytics/abs_signed_shift/VertebraeShiftV2_probability_sweep/prob_0.4; elapsed 130.4s

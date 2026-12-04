@@ -1,0 +1,82 @@
+{
+  "experiments": 1000000,
+  "seed": 21,
+  "params": {
+    "prob": 0.6,
+    "negative_shift_ratio_range": [
+      0.0,
+      0.3
+    ],
+    "positive_shift_ratio_range": [
+      0.0,
+      0.35
+    ]
+  },
+  "exhaustive_combinations": 8000,
+  "rejected_combinations": 28,
+  "rejected_images": 27,
+  "plate_length_tolerance_px": 0.001,
+  "plate_lengths": {
+    "L1T": {
+      "max_abs_change_px": 0.00012206938839653958,
+      "max_relative_change": 4.7627425962899995e-07,
+      "changes_above_tolerance": 0
+    },
+    "L1B": {
+      "max_abs_change_px": 0.0001362261242547902,
+      "max_relative_change": 5.031794509185277e-07,
+      "changes_above_tolerance": 0
+    },
+    "L2T": {
+      "max_abs_change_px": 0.00013520096359798117,
+      "max_relative_change": 4.886311349814048e-07,
+      "changes_above_tolerance": 0
+    },
+    "L2B": {
+      "max_abs_change_px": 0.00012967938357633102,
+      "max_relative_change": 4.337419310080134e-07,
+      "changes_above_tolerance": 0
+    },
+    "L3T": {
+      "max_abs_change_px": 8.050980162011001e-05,
+      "max_relative_change": 3.7705046711630234e-07,
+      "changes_above_tolerance": 0
+    },
+    "L3B": {
+      "max_abs_change_px": 8.426129514305103e-05,
+      "max_relative_change": 3.7412918752577155e-07,
+      "changes_above_tolerance": 0
+    },
+    "L4T": {
+      "max_abs_change_px": 8.521780998194117e-05,
+      "max_relative_change": 3.8464586058362943e-07,
+      "changes_above_tolerance": 0
+    },
+    "L4B": {
+      "max_abs_change_px": 0.00011727103060366062,
+      "max_relative_change": 4.065772314387296e-07,
+      "changes_above_tolerance": 0
+    },
+    "L5T": {
+      "max_abs_change_px": 0.000116221398172911,
+      "max_relative_change": 4.457710432641151e-07,
+      "changes_above_tolerance": 0
+    },
+    "L5B": {
+      "max_abs_change_px": 0.0001327191212112666,
+      "max_relative_change": 5.888746415072533e-07,
+      "changes_above_tolerance": 0
+    },
+    "S1T": {
+      "max_abs_change_px": 0.0,
+      "max_relative_change": 0.0,
+      "changes_above_tolerance": 0
+    }
+  },
+  "plate_length_measurements": 6572632,
+  "nonselected_shift_tolerance": 1e-06,
+  "nonselected_changed_events": 0,
+  "nonselected_max_abs_change": 5.369567438393008e-07,
+  "linear_formula_max_abs_error": 6.336906807069553e-07,
+  "reconstructed_metric_max_abs_error": 2.220446049250313e-16
+}
